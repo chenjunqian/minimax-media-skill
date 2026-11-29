@@ -46,7 +46,77 @@ python3 scripts/mmx_image.py "An orange cat napping on a sunny windowsill" -o ca
 python3 scripts/mmx_video.py "Sunset over the sea, slow push in" -o sunset.mp4
 ```
 
-Optional: `export MINIMAX_API_BASE=https://api.minimax.io` to use the global site (USD pricing).
+## Configure the API key
+
+The scripts read two environment variables and nothing else:
+
+| Variable | Required | Default | Notes |
+|---|---|---|---|
+| `MINIMAX_API_KEY` | yes | - | pay-as-you-go key (`sk-api-...`) from the China site |
+| `MINIMAX_API_BASE` | no | `https://api.minimax.cn` | set to `https://api.minimax.io` for the global site (USD pricing, separate balance) |
+
+Get a key: platform.minimax.cn > 接口密钥 / API Keys > Create new secret key. An M Plan
+subscription key (`sk-cp-...`) will not share quota with pay-as-you-go billing, so use an
+`sk-api-` key.
+
+Pick one of these ways to provide it:
+
+**1. Shell profile (persists across sessions)**
+
+```bash
+# ~/.zshrc or ~/.bashrc
+# keep it out of the tracked dotfiles if they are public; a separate local file works too
+export MINIMAX_API_KEY="sk-api-..."
+# export MINIMAX_API_BASE="https://api.minimax.cn"
+```
+
+If you keep secrets in an untracked file (e.g. `~/.zshrc.local`), make sure it is sourced:
+
+```bash
+grep -q 'zshrc.local' ~/.zshrc || echo '[ -f ~/.zshrc.local ] && source ~/.zshrc.local' >> ~/.zshrc
+```
+
+Verify in a fresh shell:
+
+```bash
+test -n "$MINIMAX_API_KEY" && echo "key loaded: ${MINIMAX_API_KEY:0:7}..."
+```
+
+**2. Current session only**
+
+```bash
+export MINIMAX_API_KEY="sk-api-..."
+```
+
+**3. Per-project, auto-loaded (direnv)**
+
+```bash
+# .envrc (git-ignored)
+export MINIMAX_API_KEY="sk-api-..."
+# then: direnv allow
+```
+
+**4. CI / cron / one-off command**
+
+```bash
+MINIMAX_API_KEY="$MINIMAX_API_KEY" python3 scripts/mmx_image.py "PROMPT" -o out.png
+# GitHub Actions: set the key as a repository secret and pass it as
+#   env: MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
+```
+
+> Never commit the key. `.env`, `.envrc`, and `*.local` style files should stay out of git;
+> this repo's `.gitignore` already covers generated images and videos.
+
+Sanity checks (neither one spends money):
+
+```bash
+# prints the exact request body + estimate, no key and no network call
+python3 scripts/mmx_image.py "test" -o /tmp/t.png --dry-run
+
+# invalid key -> expect "login fail ... (HTTP 401)" and exit code 3, which proves
+# that DNS, TLS and the auth path to api.minimax.cn all work
+MINIMAX_API_KEY=sk-api-invalid python3 scripts/mmx_image.py "test" -o /tmp/t.png; echo "exit=$?"
+```
 
 ## Usage
 

@@ -9,4 +9,10 @@ out/
 *.jpeg
 *.webp
 !examples/**/*.png
+
+# secrets / local env
 .env
+.env.*
+.envrc
+.direnv/
+*.local

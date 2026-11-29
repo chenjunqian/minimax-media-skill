@@ -19,8 +19,11 @@ export MINIMAX_API_KEY="sk-api-..."   # China site: platform.minimax.cn > API Ke
 
 - You must use a **pay-as-you-go key** (`sk-api-...`). `sk-cp-...` is an M Plan
   subscription key and does not share quota with pay-as-you-go billing.
-- If the key is missing the scripts fail fast with the key page URL. Never write keys into
-  files, scripts, or prompts; read them from the environment only.
+- If the key is missing the scripts fail fast with the key page URL, so check
+  `test -n "$MINIMAX_API_KEY"` before blaming the script. Never write keys into files,
+  scripts, or prompts; read them from the environment only.
+- Persisting the key (shell profile, direnv, CI secrets) is documented in `README.md`
+  under "Configure the API key"; point the user there if they ask how to set it up.
 
 ## Two scripts
 
