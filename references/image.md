@@ -74,6 +74,12 @@ Response: `data.image_urls[]` or `data.image_base64[]`, plus `metadata.success_c
 
 This endpoint is **text-to-image only**; use H3-Image when you need references or editing.
 
+Two response quirks the scripts already handle:
+
+- `data` is an **object** (`{"image_urls": [...]}`), not an array like H3-Image returns;
+- images always come back as **JPEG** regardless of the requested extension, so the script
+  renames the saved file to match the real bytes (`out.png` -> `out.jpg`).
+
 ## 3. Cost checks
 
 - H3-Image is token-billed: `input_tokens x CNY 15/M + output_tokens x CNY 25/M`

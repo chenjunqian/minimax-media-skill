@@ -282,6 +282,33 @@ def numbered_path(dest: str, index: int) -> str:
     return str(p.with_name(f"{p.stem}-{index}{p.suffix}"))
 
 
+_EXT_FOR_MIME = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+    "video/mp4": ".mp4",
+}
+
+
+def fix_extension(path: str) -> str:
+    """Rename a file whose extension disagrees with its actual bytes.
+
+    image-01 always returns JPEG no matter what, and H3-Image honours
+    output_format, so the suffix the caller asked for can be wrong.
+    """
+    with open(path, "rb") as fh:
+        head = fh.read(16)
+    want = _EXT_FOR_MIME.get(_sniff_mime(head, path))
+    if not want:
+        return path
+    p = Path(path)
+    if p.suffix.lower() in (want, ".jpeg" if want == ".jpg" else want):
+        return path
+    actual = p.with_suffix(want)
+    p.replace(actual)
+    return str(actual)
+
+
 def human(n: int) -> str:
     if n >= 1024 * 1024:
         return f"{n / 1024 / 1024:.1f}MB"

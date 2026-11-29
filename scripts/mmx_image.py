@@ -90,6 +90,9 @@ def build_legacy_payload(args) -> tuple[str, dict]:
 def save_items(items: list, args) -> tuple[list[str], list[str]]:
     saved, failed = [], []
     for i, item in enumerate(items):
+        if not isinstance(item, dict):
+            failed.append(f"#{i}: unexpected response item {item!r}")
+            continue
         dest = args.output if len(items) == 1 else mc.numbered_path(args.output, i)
         err = item.get("error")
         if err:
@@ -101,6 +104,7 @@ def save_items(items: list, args) -> tuple[list[str], list[str]]:
         else:
             url = item.get("url") or item.get("image_url")
             size = mc.download(url, dest)
+        dest = mc.fix_extension(dest)
         saved.append(f"{dest} ({mc.human(size)})")
     return saved, failed
 
@@ -174,7 +178,19 @@ def main() -> int:
            + (f"  estimate CNY {est}" if est is not None else ""))
     data = mc.post_json(path, payload)
 
-    items = data.get("data") or []
+    raw = data.get("data")
+    if isinstance(raw, list):
+        items = raw  # H3-Image: data is an array of image objects
+    elif isinstance(raw, dict):
+        # image-01 / image-01-live: data is an object holding url/base64 arrays
+        if raw.get("image_urls"):
+            items = [{"url": u} for u in raw["image_urls"]]
+        elif raw.get("image_base64"):
+            items = [{"b64_json": b} for b in raw["image_base64"]]
+        else:
+            items = []
+    else:
+        items = []
     if not items and data.get("image_urls"):
         items = [{"url": u} for u in data["image_urls"]]
     if not items and data.get("image_base64"):
