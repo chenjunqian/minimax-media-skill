@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+output/
+out/
+*.mp4
+*.png
+*.jpg
+*.jpeg
+*.webp
+!examples/**/*.png
+.env
