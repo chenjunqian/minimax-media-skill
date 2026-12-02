@@ -24,7 +24,60 @@ available through the pay-as-you-go API, so an M Plan would not even cover them.
 
 ## Install
 
-### pi
+### Installer script (recommended)
+
+```bash
+git clone https://github.com/chenjunqian/minimax-media-skill.git
+cd minimax-media-skill
+./install.sh                                   # every agent detected on this machine
+./install.sh --agent claude-code --agent pi    # only these agents
+./install.sh --all                             # every supported agent
+./install.sh --project                         # project scope (./.agents/skills, .claude/skills, ...)
+./install.sh --copy                            # copy files instead of symlinking
+./install.sh --list                            # show agents, paths, detection status
+./install.sh --uninstall                       # remove again
+```
+
+Supported agents and their user-wide skill directories:
+
+| Agent | Directory |
+|---|---|
+| Claude Code | `~/.claude/skills/` |
+| pi | `~/.pi/agent/skills/` |
+| Codex, Cline, Zed | `~/.agents/skills/` |
+| Cursor | `~/.cursor/skills/` |
+| OpenCode | `~/.config/opencode/skills/` |
+| Gemini CLI | `~/.gemini/skills/` |
+| GitHub Copilot | `~/.copilot/skills/` |
+| Amp | `~/.config/agents/skills/` |
+| Windsurf | `~/.codeium/windsurf/skills/` |
+| Qwen Code | `~/.qwen/skills/` |
+| Crush | `~/.config/crush/skills/` |
+| Goose | `~/.config/goose/skills/` |
+| Droid | `~/.factory/skills/` |
+| Kiro CLI | `~/.kiro/skills/` |
+| Kilo Code | `~/.kilo/skills/` |
+| MiniMax Code | `~/.minimax/skills/` |
+
+The default mode is a **symlink**, so `git pull` in this repo updates every host at once.
+When the installer runs without a local checkout, it clones the repo to
+`${XDG_DATA_HOME:-~/.local/share}/minimax-media-skill` and links that:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/chenjunqian/minimax-media-skill/main/install.sh \
+  | bash -s -- --all        # or: bash -s -- --agent claude-code
+```
+
+Use `--copy` if you want each host to keep an independent copy (e.g. to commit it into a
+project repo). `--uninstall` only deletes paths created by the installer, or anything with
+`--force`.
+
+After installing, restart the agent (pi: `/reload`) and check that it lists the
+`minimax-media` skill.
+
+### Manual install
+
+**pi**
 
 ```bash
 mkdir -p ~/.pi/agent/skills
@@ -32,13 +85,13 @@ ln -s "$PWD" ~/.pi/agent/skills/minimax-media     # or use .agents/skills/ insid
 # restart pi or run /reload, then /skill:minimax-media
 ```
 
-### Claude Code / other Agent Skills hosts
+**Claude Code, Codex, Cursor and other Agent Skills hosts**
 
 ```bash
 ln -s "$PWD" ~/.claude/skills/minimax-media
 ```
 
-### Plain terminal
+**Plain terminal**
 
 ```bash
 export MINIMAX_API_KEY="sk-api-..."   # platform.minimax.cn > API Keys > Create new secret key
@@ -169,6 +222,7 @@ Full tables and examples: [`references/pricing.md`](references/pricing.md).
 ```
 minimax-media-skill/
 ├── SKILL.md                     # agent-facing instructions
+├── install.sh                   # installer for Claude Code, pi, Codex, Cursor, ...
 ├── README.md
 ├── LICENSE
 ├── references/
